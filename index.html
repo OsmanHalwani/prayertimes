@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Prayer Times - Anaheim</title>
+<style>
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    color: #333;
+  }
+
+  .card {
+    background: rgba(255, 255, 255, 0.95);
+    width: 100%;
+    max-width: 420px;
+    padding: 30px 28px;
+    border-radius: 20px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+    backdrop-filter: blur(10px);
+    animation: fadeIn 0.6s ease-in-out;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+
+  .date {
+    margin-top: 8px;
+    margin-bottom: 25px;
+    font-size: 14px;
+    color: #777;
+  }
+
+  #prayer-times {
+    margin-top: 10px;
+  }
+
+  .prayer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    border-radius: 12px;
+    background: #f8fafc;
+    transition: all 0.25s ease;
+    font-size: 15px;
+  }
+
+  .prayer:hover {
+    background: #e6f0f7;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.08);
+  }
+
+  .prayer span:first-child {
+    font-weight: 500;
+    color: #2c3e50;
+  }
+
+  .prayer span:last-child {
+    font-weight: 600;
+    color: #0f2027;
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(15px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @media (max-width: 480px) {
+    .card {
+      margin: 20px;
+      padding: 24px;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <div class="card">
+    <h1>Prayer Times - Anaheim</h1>
+    <div class="date" id="date"></div>
+    <div id="prayer-times">Loading...</div>
+  </div>
+
+  <script>
+    function convertTo12Hour(time24) {
+      const [hourStr, minute] = time24.split(":");
+      let hour = parseInt(hourStr);
+
+      const ampm = hour >= 12 ? "PM" : "AM";
+      hour = hour % 12;
+      hour = hour ? hour : 12; // 0 becomes 12
+
+      return `${hour}:${minute} ${ampm}`;
+    }
+
+    async function getPrayerTimes() {
+      const today = new Date();
+      const day = today.getDate();
+      const month = today.getMonth() + 1;
+      const year = today.getFullYear();
+
+      document.getElementById("date").innerText = today.toDateString();
+
+      const url = `https://api.aladhan.com/v1/timingsByCity/${day}-${month}-${year}?city=Anaheim&country=USA&method=2`;
+
+      try {
+        const response = await fetch(url);
+        const data = await response.json();
+        const timings = data.data.timings;
+
+        const prayers = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"];
+
+        let html = "";
+        prayers.forEach(prayer => {
+          const formattedTime = convertTo12Hour(timings[prayer]);
+          html += `
+            <div class="prayer">
+              <span>${prayer}</span>
+              <span>${formattedTime}</span>
+            </div>
+          `;
+        });
+
+        document.getElementById("prayer-times").innerHTML = html;
+      } catch (error) {
+        document.getElementById("prayer-times").innerText =
+          "Failed to load prayer times.";
+      }
+    }
+
+    getPrayerTimes();
+  </script>
+
+</body>
+</html>
